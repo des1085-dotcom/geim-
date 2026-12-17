@@ -1,870 +1,945 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>CITY RUSH: Neon Tokyo</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>💜 AuraBoost — Генератор комплиментов</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-        body {
-            margin: 0;
-            overflow: hidden;
-            background-color: #0a0a23;
-            font-family: 'Orbitron', sans-serif;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+:root {
+  --bg: #16161A;
+  --lavender: #9D4EDD;
+  --mint: #00F5D4;
+  --card: #1E1E26;
+  --text: #EAEAEA;
+  --muted: #8888AA;
+}
 
-        #game-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 16px;
+}
 
-        /* UI Overlay */
-        #ui-layer {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 10;
-            pointer-events: none; /* Пропускаем клики сквозь UI к игре */
-        }
+.app {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  position: relative;
+}
 
-        /* HUD */
-        .hud-panel {
-            position: absolute;
-            top: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(8px);
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
-            font-weight: 700;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
+.screen {
+  display: none;
+  animation: fadeIn 0.4s ease;
+}
 
-        #score-hud { left: 20px; }
-        #coins-hud { 
-            left: 50%; 
-            transform: translateX(-50%); 
-            color: #ffd700;
-            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
-        }
-        #speed-hud { right: 20px; }
+.screen.active {
+  display: block;
+}
 
-        .icon { margin-right: 8px; font-size: 1.2em; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 
-        /* Screens (Start / Game Over) */
-        .screen {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(255, 100, 0, 0.1), rgba(10, 10, 35, 0.8));
-            backdrop-filter: blur(5px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: auto; /* Включаем клики для кнопок старта */
-            transition: opacity 0.3s ease;
-        }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(157, 78, 221, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(157, 78, 221, 0.7), 0 0 60px rgba(0, 245, 212, 0.3); }
+}
 
-        .hidden {
-            opacity: 0;
-            pointer-events: none !important;
-        }
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
 
-        h1 {
-            font-size: 4rem;
-            color: #fff;
-            text-transform: uppercase;
-            margin: 0;
-            background: linear-gradient(to bottom, #ff00cc, #3333ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 15px rgba(255, 0, 204, 0.5));
-            letter-spacing: 5px;
-            text-align: center;
-        }
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
 
-        p.subtitle {
-            color: #ccc;
-            font-size: 1.2rem;
-            margin-top: 10px;
-            text-shadow: 0 0 5px rgba(255,255,255,0.5);
-        }
+@keyframes glow {
+  0%, 100% { text-shadow: 0 0 10px var(--mint); }
+  50% { text-shadow: 0 0 20px var(--mint), 0 0 40px var(--lavender); }
+}
 
-        .blink {
-            animation: blinker 1.5s linear infinite;
-            color: #00ffff;
-            font-weight: bold;
-            margin-top: 30px;
-            font-size: 1.5rem;
-            text-shadow: 0 0 10px #00ffff;
-        }
+/* Header */
+.header {
+  text-align: center;
+  padding: 20px 0;
+}
 
-        @keyframes blinker {
-            50% { opacity: 0; }
-        }
+.header h1 {
+  font-size: 28px;
+  background: linear-gradient(135deg, var(--lavender), var(--mint));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+}
 
-        /* Loading Spinner */
-        #loader {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #0a0a23;
-            z-index: 100;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
+.header p {
+  color: var(--muted);
+  font-size: 13px;
+}
 
-        .spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid rgba(255, 0, 204, 0.3);
-            border-radius: 50%;
-            border-top-color: #ff00cc;
-            animation: spin 1s ease-in-out infinite;
-            box-shadow: 0 0 20px #ff00cc;
-        }
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(157, 78, 221, 0.2);
+  transition: all 0.3s ease;
+}
 
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
+.card:hover {
+  border-color: rgba(157, 78, 221, 0.5);
+}
 
-        .loading-text {
-            color: white;
-            margin-top: 20px;
-            font-size: 1.2rem;
-            letter-spacing: 2px;
-        }
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
 
-        /* Mobile Controls Hint */
-        .mobile-hint {
-            display: none;
-            font-size: 0.8rem;
-            color: rgba(255,255,255,0.5);
-            margin-top: 5px;
-        }
-        @media (hover: none) and (pointer: coarse) {
-            .mobile-hint { display: block; }
-        }
-    </style>
+.btn-primary {
+  background: linear-gradient(135deg, var(--lavender), #7B2FBE);
+  color: white;
+  animation: pulse 2s infinite;
+}
+
+.btn-primary:hover {
+  transform: scale(1.02);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: rgba(0, 245, 212, 0.1);
+  color: var(--mint);
+  border: 1px solid rgba(0, 245, 212, 0.3);
+}
+
+.btn-secondary:hover {
+  background: rgba(0, 245, 212, 0.2);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid rgba(136, 136, 170, 0.3);
+}
+
+.btn-small {
+  width: auto;
+  padding: 10px 20px;
+  font-size: 13px;
+  border-radius: 12px;
+}
+
+/* Situation chips */
+.situations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.chip {
+  padding: 10px 18px;
+  border-radius: 30px;
+  background: rgba(157, 78, 221, 0.1);
+  border: 1px solid rgba(157, 78, 221, 0.3);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.chip:hover, .chip.selected {
+  background: var(--lavender);
+  color: white;
+  border-color: var(--lavender);
+  transform: scale(1.05);
+}
+
+/* Aura canvas */
+.aura-container {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  margin: 16px 0;
+  aspect-ratio: 3/4;
+  background: var(--bg);
+  border: 2px solid rgba(157, 78, 221, 0.3);
+}
+
+.aura-container video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.aura-container canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.aura-text {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  width: 90%;
+  padding: 16px;
+  background: rgba(22, 22, 26, 0.85);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  border: 1px solid rgba(0, 245, 212, 0.4);
+  animation: glow 2s infinite;
+}
+
+.aura-text p {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--mint);
+  line-height: 1.4;
+}
+
+/* Compliment display */
+.compliment-box {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+.compliment-box .emoji {
+  font-size: 48px;
+  margin-bottom: 16px;
+  animation: float 2s infinite;
+  display: inline-block;
+}
+
+.compliment-box .text {
+  font-size: 18px;
+  line-height: 1.5;
+  background: linear-gradient(90deg, var(--lavender), var(--mint), var(--lavender));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s linear infinite;
+  margin-bottom: 20px;
+}
+
+/* History */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: rgba(157, 78, 221, 0.05);
+  border-radius: 14px;
+  margin-bottom: 10px;
+  border-left: 3px solid var(--lavender);
+}
+
+.history-item .date {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.history-item .msg {
+  font-size: 13px;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Friend section */
+.friend-input {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(157, 78, 221, 0.3);
+  background: rgba(30, 30, 38, 0.8);
+  color: var(--text);
+  font-size: 15px;
+  margin-bottom: 12px;
+  outline: none;
+  transition: border 0.3s;
+}
+
+.friend-input:focus {
+  border-color: var(--mint);
+}
+
+/* Nav tabs */
+.nav {
+  display: flex;
+  gap: 4px;
+  background: var(--card);
+  border-radius: 16px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+
+.nav-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.nav-btn.active {
+  background: var(--lavender);
+  color: white;
+}
+
+/* Stats */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  background: rgba(157, 78, 221, 0.08);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-card .num {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.stat-card .label {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--card);
+  border: 1px solid var(--mint);
+  color: var(--mint);
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-size: 14px;
+  transition: transform 0.4s ease;
+  z-index: 1000;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Particles overlay */
+.particles-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--lavender); border-radius: 4px; }
+
+/* Loading dots */
+.loading-dots span {
+  animation: blink 1.4s infinite both;
+  font-size: 24px;
+}
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0; }
+  40% { opacity: 1; }
+}
+
+/* Inbox badge */
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: #FF4466;
+  color: white;
+  font-size: 10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.nav-wrapper {
+  position: relative;
+}
+</style>
 </head>
 <body>
 
-    <!-- Loader -->
-    <div id="loader">
-        <div class="spinner"></div>
-        <div class="loading-text">LOADING TOKYO...</div>
+<canvas class="particles-bg" id="bgParticles"></canvas>
+
+<div class="app">
+  <div class="header">
+    <h1>✨ AuraBoost</h1>
+    <p>Твой кибер-компаньон уверенности</p>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showScreen('main')">🔮 Заряд</button>
+    <button class="nav-btn" onclick="showScreen('aura')">📸 Аура</button>
+    <button class="nav-btn" onclick="showScreen('friends')">💌 Друзья</button>
+    <button class="nav-btn" onclick="showScreen('history')">📜 История</button>
+  </div>
+
+  <!-- MAIN SCREEN -->
+  <div class="screen active" id="screen-main">
+    <div class="card">
+      <h3 style="margin-bottom:12px; color:var(--lavender);">⚡ Что тебя ждёт сегодня?</h3>
+      <div class="situations" id="situations">
+        <div class="chip" data-sit="interview">🏢 Собеседование</div>
+        <div class="chip" data-sit="exam">📚 Экзамен</div>
+        <div class="chip" data-sit="date">💕 Свидание</div>
+        <div class="chip" data-sit="presentation">🎤 Выступление</div>
+        <div class="chip" data-sit="just">🌟 Просто так</div>
+        <div class="chip" data-sit="firstday">🚀 Первый день</div>
+      </div>
+      <button class="btn btn-primary" onclick="generateCompliment()">
+        🔮 Зарядить меня аурой
+      </button>
     </div>
 
-    <!-- UI Layer -->
-    <div id="ui-layer">
-        <div id="score-hud" class="hud-panel">SCORE: <span id="score-val">0</span></div>
-        <div id="coins-hud" class="hud-panel"><span class="icon">¥</span><span id="coins-val">0</span></div>
-        <div id="speed-hud" class="hud-panel"><span id="speed-val">0</span> km/h</div>
-
-        <!-- Start Screen -->
-        <div id="start-screen" class="screen">
-            <h1>CITY RUSH</h1>
-            <p class="subtitle">NEON TOKYO EDITION</p>
-            <div class="blink">PRESS SPACE OR TAP TO START</div>
-            <p class="mobile-hint">Swipe Left/Right to Move • Swipe Up to Jump</p>
+    <div class="card" id="resultCard" style="display:none;">
+      <div class="compliment-box">
+        <div class="emoji" id="resultEmoji">💜</div>
+        <div class="text" id="resultText"></div>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-small" onclick="openAura()">📸 Включить AR-ауру</button>
+          <button class="btn btn-ghost btn-small" onclick="generateCompliment()">🔄 Ещё</button>
+          <button class="btn btn-ghost btn-small" onclick="saveToHistory()">💾 Сохранить</button>
         </div>
-
-        <!-- Game Over Screen -->
-        <div id="game-over-screen" class="screen hidden">
-            <h1>CRASHED</h1>
-            <p class="subtitle">FINAL SCORE: <span id="final-score">0</span></p>
-            <div class="blink">PRESS SPACE OR TAP TO RESTART</div>
-        </div>
+      </div>
     </div>
 
-    <!-- 3D Container -->
-    <div id="game-container"></div>
-
-    <!-- Three.js Import Map for Modules -->
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
-        }
-    </script>
-
-    <script type="module">
-        import * as THREE from 'three';
-        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-        // --- CONFIGURATION ---
-        const CONFIG = {
-            laneWidth: 3.5,
-            gravity: 25,
-            jumpForce: 12,
-            baseSpeed: 15,
-            maxSpeed: 40,
-            speedIncrement: 0.5, // per second
-            fogColor: 0x0a0a23,
-            neonPink: 0xff00cc,
-            neonBlue: 0x00ffff,
-            neonPurple: 0xbc13fe,
-            roadColor: 0x1a1a1a,
-            segmentLength: 20,
-            viewDistance: 15, // segments visible
-        };
-
-        // --- STATE MANAGEMENT ---
-        const state = {
-            isPlaying: false,
-            isGameOver: false,
-            score: 0,
-            coins: 0,
-            speed: CONFIG.baseSpeed,
-            distance: 0,
-            currentLane: 0, // -1 (Left), 0 (Center), 1 (Right)
-            targetX: 0,
-            isJumping: false,
-            velocityY: 0,
-            playerBaseY: 0, // Calculated after model load
-            time: 0
-        };
-
-        // --- SCENE SETUP ---
-        const container = document.getElementById('game-container');
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(CONFIG.fogColor);
-        scene.fog = new THREE.Fog(CONFIG.fogColor, 20, 90);
-
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
-        camera.position.set(0, 5, 8);
-        camera.lookAt(0, 2, -10);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.2;
-        container.appendChild(renderer.domElement);
-
-        // --- LIGHTING ---
-        const hemiLight = new THREE.HemisphereLight(0xffffff, 0x0a0a23, 0.4);
-        scene.add(hemiLight);
-
-        const dirLight = new THREE.DirectionalLight(CONFIG.neonBlue, 1.5);
-        dirLight.position.set(10, 20, 10);
-        dirLight.castShadow = true;
-        dirLight.shadow.mapSize.width = 1024;
-        dirLight.shadow.mapSize.height = 1024;
-        dirLight.shadow.camera.near = 0.5;
-        dirLight.shadow.camera.far = 50;
-        dirLight.shadow.bias = -0.001;
-        scene.add(dirLight);
-
-        // Ambient glow
-        const ambientLight = new THREE.AmbientLight(CONFIG.neonPurple, 0.5);
-        scene.add(ambientLight);
-
-        // --- MATERIALS & ASSETS ---
-        const matRoad = new THREE.MeshStandardMaterial({ 
-            color: CONFIG.roadColor, 
-            roughness: 0.1, 
-            metalness: 0.1 
-        });
-        
-        const matNeonPink = new THREE.MeshBasicMaterial({ color: CONFIG.neonPink });
-        const matNeonBlue = new THREE.MeshBasicMaterial({ color: CONFIG.neonBlue });
-        const matCoin = new THREE.MeshStandardMaterial({ 
-            color: 0xffd700, 
-            emissive: 0xaa6600, 
-            emissiveIntensity: 0.5,
-            metalness: 1, 
-            roughness: 0.2 
-        });
-        const matObstacle = new THREE.MeshStandardMaterial({
-            color: 0x222222,
-            emissive: CONFIG.neonPink,
-            emissiveIntensity: 0.8,
-            roughness: 0.2,
-            metalness: 0.8
-        });
-
-        // --- PLAYER ---
-        let playerGroup = new THREE.Group();
-        let playerModel = null;
-        let mixer = null;
-        scene.add(playerGroup);
-
-        // Fallback Capsule
-        function createFallbackPlayer() {
-            const geo = new THREE.CapsuleGeometry(0.5, 1, 4, 8);
-            const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x222222 });
-            const mesh = new THREE.Mesh(geo, mat);
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-            mesh.position.y = 0.5; // Center of capsule
-            playerGroup.add(mesh);
-            state.playerBaseY = 0;
-            console.warn("Using fallback capsule model.");
-        }
-
-        // Load Model
-        const loader = new GLTFLoader();
-        loader.load('player_game.glb', (gltf) => {
-            const model = gltf.scene;
-            
-            // Calculate Bounding Box
-            const box = new THREE.Box3().setFromObject(model);
-            const size = new THREE.Vector3();
-            box.getSize(size);
-            
-            // Scale to height ~2.0
-            const scaleFactor = 2.0 / size.y;
-            model.scale.set(scaleFactor, scaleFactor, scaleFactor);
-            
-            // Recalculate box after scale
-            const scaledBox = new THREE.Box3().setFromObject(model);
-            
-            // Align bottom to Y=0
-            state.playerBaseY = -scaledBox.min.y;
-            model.position.y = state.playerBaseY;
-
-            // Rotate to face forward (-Z)
-            // Usually models face +Z or +X. We try Math.PI first as requested.
-            model.rotation.y = Math.PI; 
-
-            // Shadows
-            model.traverse((child) => {
-                if (child.isMesh) {
-                    child.castShadow = true;
-                    child.receiveShadow = true;
-                }
-            });
-
-            playerGroup.add(model);
-            playerModel = model;
-
-            // Animation
-            if (gltf.animations && gltf.animations.length > 0) {
-                mixer = new THREE.AnimationMixer(model);
-                // Try to find 'run' or 'walk'
-                const clip = gltf.animations.find(c => c.name.toLowerCase().includes('run')) || 
-                             gltf.animations.find(c => c.name.toLowerCase().includes('walk'));
-                if (clip) {
-                    const action = mixer.clipAction(clip);
-                    action.play();
-                }
-            }
-
-            // Hide loader
-            document.getElementById('loader').style.display = 'none';
-
-        }, undefined, (error) => {
-            console.error(error);
-            document.getElementById('loader').style.display = 'none';
-            createFallbackPlayer();
-        });
-
-        // --- WORLD GENERATION (POOLING) ---
-        const segments = [];
-        const obstacles = [];
-        const coins = [];
-        const buildings = [];
-
-        // Helper to create a segment
-        function createSegment(zPos) {
-            const group = new THREE.Group();
-            group.position.z = zPos;
-
-            // Road
-            const roadGeo = new THREE.PlaneGeometry(CONFIG.laneWidth * 3 + 2, CONFIG.segmentLength);
-            const road = new THREE.Mesh(roadGeo, matRoad);
-            road.rotation.x = -Math.PI / 2;
-            road.receiveShadow = true;
-            group.add(road);
-
-            // Lane Markers (Neon Dashed Lines)
-            const lineGeo = new THREE.PlaneGeometry(0.15, CONFIG.segmentLength);
-            // Create dashed texture effect via geometry scaling or multiple planes? 
-            // Simple approach: Multiple small planes for dashes
-            const dashCount = 5;
-            const dashLen = CONFIG.segmentLength / dashCount / 2;
-            const dashGap = CONFIG.segmentLength / dashCount / 2;
-            
-            for(let i=0; i<dashCount; i++) {
-                const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.2, dashLen), matNeonPink);
-                dash.rotation.x = -Math.PI / 2;
-                dash.position.y = 0.01;
-                dash.position.z = -CONFIG.segmentLength/2 + (i * (dashLen + dashGap)) + dashLen/2;
-                
-                // Left Line
-                const d1 = dash.clone();
-                d1.position.x = -CONFIG.laneWidth / 2;
-                group.add(d1);
-                
-                // Right Line
-                const d2 = dash.clone();
-                d2.position.x = CONFIG.laneWidth / 2;
-                group.add(d2);
-            }
-
-            // Sidewalks/Curbs
-            const curbGeo = new THREE.BoxGeometry(1, 0.2, CONFIG.segmentLength);
-            const curbMat = new THREE.MeshStandardMaterial({ color: 0x333333 });
-            
-            const leftCurb = new THREE.Mesh(curbGeo, curbMat);
-            leftCurb.position.set(-(CONFIG.laneWidth * 1.5 + 0.5), 0.1, 0);
-            leftCurb.receiveShadow = true;
-            group.add(leftCurb);
-
-            const rightCurb = new THREE.Mesh(curbGeo, curbMat);
-            rightCurb.position.set((CONFIG.laneWidth * 1.5 + 0.5), 0.1, 0);
-            rightCurb.receiveShadow = true;
-            group.add(rightCurb);
-
-            // Buildings (Procedural)
-            // Left Side
-            createBuilding(group, -1);
-            // Right Side
-            createBuilding(group, 1);
-
-            scene.add(group);
-            return { mesh: group, z: zPos, passed: false };
-        }
-
-        function createBuilding(parentGroup, sideMultiplier) {
-            const width = 5 + Math.random() * 10;
-            const depth = 10 + Math.random() * 10;
-            const height = 10 + Math.random() * 40;
-            
-            const geo = new THREE.BoxGeometry(width, height, depth);
-            const mat = new THREE.MeshStandardMaterial({ 
-                color: 0x111111, 
-                roughness: 0.2 
-            });
-            const building = new THREE.Mesh(geo, mat);
-            
-            const xPos = sideMultiplier * (CONFIG.laneWidth * 1.5 + 2 + width/2);
-            building.position.set(xPos, height/2, 0);
-            building.castShadow = true;
-            building.receiveShadow = true;
-            
-            // Neon Signs (Emissive Planes)
-            const signCount = Math.floor(Math.random() * 3) + 1;
-            for(let i=0; i<signCount; i++) {
-                const sW = 1 + Math.random() * 2;
-                const sH = 2 + Math.random() * 5;
-                const sGeo = new THREE.PlaneGeometry(sW, sH);
-                const sColor = Math.random() > 0.5 ? CONFIG.neonPink : CONFIG.neonBlue;
-                const sMat = new THREE.MeshBasicMaterial({ color: sColor });
-                const sign = new THREE.Mesh(sGeo, sMat);
-                
-                // Position on building face
-                const zOff = (Math.random() - 0.5) * depth * 0.8;
-                const yOff = (Math.random() - 0.5) * height * 0.8;
-                
-                sign.position.set(
-                    sideMultiplier > 0 ? -width/2 - 0.1 : width/2 + 0.1, // Face inward/outward
-                    yOff, 
-                    zOff
-                );
-                sign.rotation.y = sideMultiplier > 0 ? Math.PI/2 : -Math.PI/2;
-                building.add(sign);
-            }
-
-            parentGroup.add(building);
-        }
-
-        function spawnObstacle(segmentZ) {
-            const lane = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
-            const type = Math.random(); // 0-0.5: Low (Jump), 0.5-1: High (Dodge)
-            
-            const obsGroup = new THREE.Group();
-            
-            if (type < 0.5) {
-                // Low Barrier (Jump over)
-                const geo = new THREE.BoxGeometry(2, 0.8, 0.5);
-                const mesh = new THREE.Mesh(geo, matObstacle);
-                mesh.position.y = 0.4;
-                mesh.castShadow = true;
-                obsGroup.add(mesh);
-                obsGroup.userData = { type: 'low', hitBox: new THREE.Box3() };
-            } else {
-                // High Barrier (Dodge) - Floating or tall pillar
-                const geo = new THREE.CylinderGeometry(0.2, 0.2, 4, 8);
-                const mesh = new THREE.Mesh(geo, matNeonBlue);
-                mesh.position.y = 2;
-                mesh.castShadow = true;
-                obsGroup.add(mesh);
-                
-                // Add a floating ring around it
-                const ringGeo = new THREE.TorusGeometry(0.5, 0.05, 8, 16);
-                const ring = new THREE.Mesh(ringGeo, matNeonPink);
-                ring.position.y = 3;
-                ring.rotation.x = Math.PI/2;
-                obsGroup.add(ring);
-
-                obsGroup.userData = { type: 'high', hitBox: new THREE.Box3() };
-            }
-
-            obsGroup.position.set(lane * CONFIG.laneWidth, 0, segmentZ - CONFIG.segmentLength/2);
-            scene.add(obsGroup);
-            obstacles.push(obsGroup);
-        }
-
-        function spawnCoin(segmentZ) {
-            // Don't spawn coin on same lane as obstacle if possible, but simple random is okay for now
-            const lane = Math.floor(Math.random() * 3) - 1;
-            
-            // Check if obstacle exists here roughly
-            const hasObs = obstacles.some(o => Math.abs(o.position.z - (segmentZ - CONFIG.segmentLength/2)) < 1 && Math.abs(o.position.x - lane*CONFIG.laneWidth) < 0.1);
-            if(hasObs) return;
-
-            const geo = new THREE.CylinderGeometry(0.4, 0.4, 0.1, 16);
-            const mesh = new THREE.Mesh(geo, matCoin);
-            mesh.rotation.x = Math.PI / 2; // Face camera initially
-            mesh.rotation.z = Math.PI / 2; // Orient vertically like a coin rolling
-            
-            mesh.position.set(lane * CONFIG.laneWidth, 1.5, segmentZ - CONFIG.segmentLength/2);
-            mesh.castShadow = true;
-            
-            scene.add(mesh);
-            coins.push(mesh);
-        }
-
-        // Particle System for Crash
-        const particles = [];
-        function createExplosion(pos) {
-            const count = 30;
-            const geo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
-            const mat = new THREE.MeshBasicMaterial({ color: CONFIG.neonPink });
-            
-            for(let i=0; i<count; i++) {
-                const mesh = new THREE.Mesh(geo, mat);
-                mesh.position.copy(pos);
-                
-                // Random velocity
-                const vel = new THREE.Vector3(
-                    (Math.random() - 0.5) * 10,
-                    (Math.random() - 0.5) * 10 + 5,
-                    (Math.random() - 0.5) * 10
-                );
-                
-                scene.add(mesh);
-                particles.push({ mesh, vel, life: 1.0 });
-            }
-        }
-
-        // --- INITIALIZATION ---
-        function initWorld() {
-            // Create initial segments
-            for (let i = 0; i < CONFIG.viewDistance; i++) {
-                const z = -i * CONFIG.segmentLength;
-                const seg = createSegment(z);
-                segments.push(seg);
-                
-                // Spawn items in segments far ahead
-                if (i > 3) {
-                    if (Math.random() > 0.3) spawnObstacle(z);
-                    if (Math.random() > 0.5) spawnCoin(z);
-                }
-            }
-        }
-
-        initWorld();
-
-        // --- INPUT HANDLING ---
-        function handleInput(action) {
-            if (!state.isPlaying) {
-                if (action === 'jump' || action === 'tap') startGame();
-                return;
-            }
-            
-            if (state.isGameOver) {
-                if (action === 'jump' || action === 'tap') resetGame();
-                return;
-            }
-
-            switch (action) {
-                case 'left':
-                    if (state.currentLane > -1) state.currentLane--;
-                    break;
-                case 'right':
-                    if (state.currentLane < 1) state.currentLane++;
-                    break;
-                case 'jump':
-                    if (!state.isJumping) {
-                        state.velocityY = CONFIG.jumpForce;
-                        state.isJumping = true;
-                    }
-                    break;
-            }
-        }
-
-        // Keyboard
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'ArrowLeft' || e.code === 'KeyA') handleInput('left');
-            if (e.code === 'ArrowRight' || e.code === 'KeyD') handleInput('right');
-            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') handleInput('jump');
-        });
-
-        // Touch
-        let touchStartX = 0;
-        let touchStartY = 0;
-        window.addEventListener('touchstart', (e) => {
-            touchStartX = e.touches[0].clientX;
-            touchStartY = e.touches[0].clientY;
-        }, {passive: false});
-
-        window.addEventListener('touchend', (e) => {
-            const touchEndX = e.changedTouches[0].clientX;
-            const touchEndY = e.changedTouches[0].clientY;
-            
-            const dx = touchEndX - touchStartX;
-            const dy = touchEndY - touchStartY;
-            
-            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-                handleInput('tap'); // Tap
-            } else if (Math.abs(dx) > Math.abs(dy)) {
-                // Horizontal
-                handleInput(dx > 0 ? 'right' : 'left');
-            } else {
-                // Vertical
-                if (dy < 0) handleInput('jump'); // Swipe Up
-            }
-        }, {passive: false});
-
-
-        // --- GAME LOGIC ---
-        function startGame() {
-            state.isPlaying = true;
-            document.getElementById('start-screen').classList.add('hidden');
-            document.getElementById('game-over-screen').classList.add('hidden');
-        }
-
-        function resetGame() {
-            state.isPlaying = true;
-            state.isGameOver = false;
-            state.score = 0;
-            state.coins = 0;
-            state.speed = CONFIG.baseSpeed;
-            state.distance = 0;
-            state.currentLane = 0;
-            state.targetX = 0;
-            state.isJumping = false;
-            state.velocityY = 0;
-            
-            // Reset Player
-            playerGroup.position.set(0, state.playerBaseY, 0);
-            playerGroup.rotation.z = 0;
-
-            // Clear Objects
-            obstacles.forEach(o => scene.remove(o));
-            obstacles.length = 0;
-            coins.forEach(c => scene.remove(c));
-            coins.length = 0;
-            particles.forEach(p => scene.remove(p.mesh));
-            particles.length = 0;
-
-            // Reset Segments
-            segments.forEach(s => scene.remove(s.mesh));
-            segments.length = 0;
-            initWorld();
-
-            document.getElementById('game-over-screen').classList.add('hidden');
-            updateHUD();
-        }
-
-        function gameOver() {
-            state.isPlaying = false;
-            state.isGameOver = true;
-            createExplosion(playerGroup.position.clone().add(new THREE.Vector3(0, 1, 0)));
-            
-            document.getElementById('final-score').innerText = Math.floor(state.score);
-            document.getElementById('game-over-screen').classList.remove('hidden');
-        }
-
-        function updateHUD() {
-            document.getElementById('score-val').innerText = Math.floor(state.score);
-            document.getElementById('coins-val').innerText = state.coins;
-            document.getElementById('speed-val').innerText = Math.floor(state.speed * 3.6); // m/s to km/h
-        }
-
-        // --- MAIN LOOP ---
-        const clock = new THREE.Clock();
-        const tempBox = new THREE.Box3();
-        const playerBox = new THREE.Box3();
-
-        function animate() {
-            requestAnimationFrame(animate);
-
-            const delta = Math.min(clock.getDelta(), 0.1);
-            state.time += delta;
-
-            if (mixer && state.isPlaying && !state.isGameOver) {
-                mixer.update(delta);
-            }
-
-            if (state.isPlaying && !state.isGameOver) {
-                // 1. Move World (Simulate player moving forward by moving objects back)
-                // Actually, easier to move player forward in Z and camera follows.
-                // Let's move player forward.
-                
-                const moveDist = state.speed * delta;
-                playerGroup.position.z -= moveDist;
-                state.distance += moveDist;
-                state.score += moveDist * 0.1;
-                
-                // Increase speed
-                if (state.speed < CONFIG.maxSpeed) {
-                    state.speed += CONFIG.speedIncrement * delta;
-                }
-
-                // 2. Lane Switching (Lerp X)
-                state.targetX = state.currentLane * CONFIG.laneWidth;
-                playerGroup.position.x += (state.targetX - playerGroup.position.x) * 10 * delta;
-                
-                // Tilt effect
-                const tilt = (playerGroup.position.x - state.targetX) * 0.1;
-                playerGroup.rotation.z = tilt;
-                playerGroup.rotation.y = Math.PI + tilt * 0.5; // Keep facing mostly forward
-
-                // 3. Jump Physics
-                if (state.isJumping) {
-                    playerGroup.position.y += state.velocityY * delta;
-                    state.velocityY -= CONFIG.gravity * delta;
-                    
-                    // Ground check
-                    if (playerGroup.position.y <= state.playerBaseY) {
-                        playerGroup.position.y = state.playerBaseY;
-                        state.isJumping = false;
-                        state.velocityY = 0;
-                    }
-                }
-
-                // 4. Camera Follow
-                camera.position.z = playerGroup.position.z + 8;
-                camera.position.x += (playerGroup.position.x * 0.5 - camera.position.x) * 5 * delta; // Smooth lag
-                
-                // 5. Infinite Generation
-                // Check last segment
-                const lastSeg = segments[segments.length - 1];
-                if (lastSeg.z > playerGroup.position.z - (CONFIG.viewDistance * CONFIG.segmentLength)) {
-                    // Remove first segment
-                    const firstSeg = segments.shift();
-                    scene.remove(firstSeg.mesh);
-                    
-                    // Add new segment at end
-                    const newZ = lastSeg.z - CONFIG.segmentLength;
-                    const newSeg = createSegment(newZ);
-                    segments.push(newSeg);
-                    
-                    // Spawn logic
-                    if (Math.random() > 0.3) spawnObstacle(newZ);
-                    if (Math.random() > 0.5) spawnCoin(newZ);
-                }
-
-                // 6. Collision Detection & Cleanup
-                // Update Player Box
-                // Shrink player box slightly for forgiving gameplay
-                playerBox.setFromObject(playerGroup);
-                const pMin = playerBox.min;
-                const pMax = playerBox.max;
-                // Make hitbox smaller
-                playerBox.min.set(pMin.x + 0.2, pMin.y, pMin.z + 0.2);
-                playerBox.max.set(pMax.x - 0.2, pMax.y - 0.5, pMax.z - 0.2);
-
-                // Obstacles
-                for (let i = obstacles.length - 1; i >= 0; i--) {
-                    const obs = obstacles[i];
-                    
-                    // Cleanup behind
-                    if (obs.position.z > playerGroup.position.z + 10) {
-                        scene.remove(obs);
-                        obstacles.splice(i, 1);
-                        continue;
-                    }
-
-                    // Collision
-                    tempBox.setFromObject(obs);
-                    // Adjust obstacle hitbox slightly
-                    tempBox.min.x += 0.2; tempBox.max.x -= 0.2;
-                    
-                    if (playerBox.intersectsBox(tempBox)) {
-                        gameOver();
-                    }
-                }
-
-                // Coins
-                for (let i = coins.length - 1; i >= 0; i--) {
-                    const coin = coins[i];
-                    coin.rotation.y += 3 * delta; // Spin
-
-                    if (coin.position.z > playerGroup.position.z + 10) {
-                        scene.remove(coin);
-                        coins.splice(i, 1);
-                        continue;
-                    }
-
-                    tempBox.setFromObject(coin);
-                    if (playerBox.intersectsBox(tempBox)) {
-                        state.coins++;
-                        state.score += 50;
-                        scene.remove(coin);
-                        coins.splice(i, 1);
-                    }
-                }
-
-                updateHUD();
-            }
-
-            // Particles Update (even if game over)
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.life -= delta * 2;
-                p.mesh.position.addScaledVector(p.vel, delta);
-                p.vel.y -= CONFIG.gravity * delta; // Gravity
-                p.mesh.rotation.x += delta;
-                p.mesh.scale.setScalar(p.life);
-                
-                if (p.life <= 0) {
-                    scene.remove(p.mesh);
-                    particles.splice(i, 1);
-                }
-            }
-
-            renderer.render(scene, camera);
-        }
-
-        // Handle Resize
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        animate();
-
-    </script>
+    <div class="stats">
+      <div class="stat-card">
+        <div class="num" id="statBoosts">0</div>
+        <div class="label">Зарядов</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="statSent">0</div>
+        <div class="label">Отправлено друзьям</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AURA SCREEN -->
+  <div class="screen" id="screen-aura">
+    <div class="card">
+      <h3 style="margin-bottom:8px; color:var(--mint);">📸 AR-Аура Уверенности</h3>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Включи камеру и почувствуй свою ауру</p>
+      <div class="aura-container" id="auraContainer">
+        <video id="camera" autoplay playsinline></video>
+        <canvas id="auraCanvas"></canvas>
+        <div class="aura-text" id="auraText" style="display:none;">
+          <p id="auraMessage"></p>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="startAura()">🚀 Активировать</button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="shareAura()">📤 Поделиться</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRIENDS SCREEN -->
+  <div class="screen" id="screen-friends">
+    <div class="card">
+      <h3 style="margin-bottom:12px; color:var(--lavender);">💌 Отправить буст другу</h3>
+      <input class="friend-input" id="friendName" placeholder="Имя друга..." maxlength="30">
+      <textarea class="friend-input" id="friendMsg" placeholder="Комплимент для друга..." rows="3" style="resize:none;"></textarea>
+      <button class="btn btn-primary" onclick="sendToFriend()">💫 Отправить</button>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px; color:var(--mint);">📥 Входящие бусты</h3>
+      <div id="inbox"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY SCREEN -->
+  <div class="screen" id="screen-history">
+    <div class="card">
+      <h3 style="margin-bottom:16px; color:var(--lavender);">📜 Твоя история зарядов</h3>
+      <div id="historyList"></div>
+      <button class="btn btn-ghost" style="margin-top:12px;" onclick="clearHistory()">🗑 Очистить историю</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const compliments = {
+  interview: [
+    "Твоя энергия на собеседовании будет как магнит — они не смогут тебя не заметить. 💼✨",
+    "Ты знаешь больше, чем думаешь. Просто скажи это вслух — и они поймут, какой ты крутой. 🧠⚡",
+    "Этот работодатель ещё не знает, что ему сегодня повезло. А ты — знаешь. 🌟",
+    "Твоя уверенность — это не маска. Это ты, когда перестаёшь сомневаться. Иди и покажи их миру. 💪",
+    "Они ищут такого человека, как ты. Просто ещё не знают об этом. 🎯"
+  ],
+  exam: [
+    "Твой мозг сейчас как суперкомпьютер — просто нажми Enter. 🧠💻",
+    "Ты готовил(ась) не зря. Каждый час учёбы превратится в баллы сегодня. 📚✨",
+    "Экзамен — это просто разговор с бумагой. А ты в разговорах — чемпион. 🏆",
+    "Волнение — это просто энергия, которая ищет выход. Направь её в ответы. ⚡",
+    "Ты умнее, чем думаешь. И этот экзамен — тому подтверждение. 🌟"
+  ],
+  date: [
+    "Твоя улыбка сегодня будет стоить больше, чем весь этот ресторан. 😊💕",
+    "Ты — тот человек, о котором они будут вспоминать перед сном. Завтра и послезавтра. 🌙",
+    "Просто будь собой. А «собой» — это уже невероятно. 💫",
+    "Твоя энергия притягивает людей как магнит. Сегодня это увидят все. 🧲✨",
+    "Этот вечер создан для тебя. Расслабься и сияй. 🌟"
+  ],
+  presentation: [
+    "Твой голос сейчас — инструмент. А ты — виртуоз. 🎵🎤",
+    "Каждый в зале хочет быть таким уверенным, как ты будешь через 5 минут. 💪",
+    "Ты не просто расскажешь — ты вдохновишь. Это твоя суперсила. 🦸‍♀️✨",
+    "Слайды — это фон. Ты — главный герой этой истории. 🎬",
+    "Волнение пройдёт через 30 секунд. А уверенность останется на весь зал. ⏱🔥"
+  ],
+  just: [
+    "Ты существующий(ая) — уже комплимент этому миру. 🌍💜",
+    "Если бы доброта была валютой, ты был(а) бы миллиардером. 💰😊",
+    "Твоё присутствие делает комнату теплее. Это суперсила. ☀️",
+    "Ты не знаешь, сколько людей сегодня улыбаются, вспоминая тебя. 🌈",
+    "Просто потому что ты — это уже достаточно. И даже больше. 💎"
+  ],
+  firstday: [
+    "Первый день — это чистый лист. А ты — художник. 🎨✨",
+    "Все там такие же потерянные, как ты. Но ты — ярче всех. 🌟",
+    "Через месяц ты будешь вспоминать этот день и смеяться. А пока — просто будь собой. 😄",
+    "Новые люди = новые истории. А ты — главный персонаж. 📖💜",
+    "Ты справляешься лучше, чем думаешь. И это только начало. 🚀"
+  ]
+};
+
+const emojis = ['💜','✨','🌟','⚡','💫','🔮','🦋','🌈','💎','🎯'];
+
+// ===== STATE =====
+let currentCompliment = '';
+let currentSituation = '';
+let auraActive = false;
+let particles = [];
+let animFrame = null;
+
+// ===== INIT =====
+function init() {
+  loadStats();
+  renderInbox();
+  renderHistory();
+  initBgParticles();
+}
+
+// ===== NAVIGATION =====
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== SITUATION SELECT =====
+document.getElementById('situations').addEventListener('click', (e) => {
+  if (e.target.classList.contains('chip')) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    e.target.classList.add('selected');
+    currentSituation = e.target.dataset.sit;
+  }
+});
+
+// ===== GENERATE COMPLIMENT =====
+function generateCompliment() {
+  if (!currentSituation) {
+    currentSituation = 'just';
+    document.querySelector('[data-sit="just"]').classList.add('selected');
+  }
+  
+  const list = compliments[currentSituation];
+  currentCompliment = list[Math.floor(Math.random() * list.length)];
+  
+  document.getElementById('resultEmoji').textContent = emojis[Math.floor(Math.random() * emojis.length)];
+  document.getElementById('resultText').textContent = currentCompliment;
+  document.getElementById('resultCard').style.display = 'block';
+  
+  incrementStat('boosts');
+}
+
+// ===== SAVE TO HISTORY =====
+function saveToHistory() {
+  if (!currentCompliment) return;
+  const history = JSON.parse(localStorage.getItem('auraBoost_history') || '[]');
+  history.unshift({
+    text: currentCompliment,
+    situation: currentSituation,
+    date: new Date().toLocaleString('ru-RU')
+  });
+  if (history.length > 50) history.pop();
+  localStorage.setItem('auraBoost_history', JSON.stringify(history));
+  renderHistory();
+  showToast('💾 Сохранено в историю!');
+}
+
+// ===== RENDER HISTORY =====
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('auraBoost_history') || '[]');
+  const el = document.getElementById('historyList');
+  if (history.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">Пока пусто. Зарядись! 🔮</p>';
+    return;
+  }
+  el.innerHTML = history.slice(0, 20).map(h => `
+    <div class="history-item">
+      <span class="date">${h.date}</span>
+      <span class="msg">${h.text}</span>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  localStorage.removeItem('auraBoost_history');
+  renderHistory();
+  showToast('🗑 История очищена');
+}
+
+// ===== AR AURA =====
+function openAura() {
+  showScreen('aura');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn')[1].classList.add('active');
+}
+
+async function startAura() {
+  const video = document.getElementById('camera');
+  const canvas = document.getElementById('auraCanvas');
+  const container = document.getElementById('auraContainer');
+  
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ 
+      video: { facingMode: 'user', width: 420, height: 560 } 
+    });
+    video.srcObject = stream;
+    
+    canvas.width = container.offsetWidth;
+    canvas.height = container.offsetHeight;
+    
+    auraActive = true;
+    particles = [];
+    
+    // Generate aura particles
+    for (let i = 0; i < 80; i++) {
+      particles.push(createParticle(canvas.width, canvas.height));
+    }
+    
+    // Show compliment text
+    if (!currentCompliment) {
+      const allComps = Object.values(compliments).flat();
+      currentCompliment = allComps[Math.floor(Math.random() * allComps.length)];
+    }
+    document.getElementById('auraMessage').textContent = currentCompliment;
+    document.getElementById('auraText').style.display = 'block';
+    
+    animateAura(canvas, video);
+    showToast('🚀 Аура активирована!');
+  } catch (err) {
+    showToast('📷 Камера недоступна. Попробуй ещё раз.');
+    // Fallback: show aura without camera
+    canvas.width = container.offsetWidth;
+    canvas.height = container.offsetHeight;
+    auraActive = true;
+    particles = [];
+    for (let i = 0; i < 80; i++) {
+      particles.push(createParticle(canvas.width, canvas.height));
+    }
+    if (!currentCompliment) {
+      const allComps = Object.values(compliments).flat();
+      currentCompliment = allComps[Math.floor(Math.random() * allComps.length)];
+    }
+    document.getElementById('auraMessage').textContent = currentCompliment;
+    document.getElementById('auraText').style.display = 'block';
+    animateAura(canvas, null);
+  }
+}
+
+function createParticle(w, h) {
+  return {
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: (Math.random() - 0.5) * 1.5 - 0.5,
+    size: Math.random() * 4 + 1,
+    color: Math.random() > 0.5 ? '#9D4EDD' : '#00F5D4',
+    alpha: Math.random() * 0.7 + 0.3,
+    pulse: Math.random() * Math.PI * 2
+  };
+}
+
+function animateAura(canvas, video) {
+  const ctx = canvas.getContext('2d');
+  
+  function draw() {
+    if (!auraActive) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw glow ring around center
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const time = Date.now() / 1000;
+    
+    // Outer glow
+    const gradient = ctx.createRadialGradient(cx, cy, 60, cx, cy, 180);
+    gradient.addColorStop(0, 'rgba(157, 78, 221, 0)');
+    gradient.addColorStop(0.5, `rgba(157, 78, 221, ${0.1 + Math.sin(time * 2) * 0.05})`);
+    gradient.addColorStop(0.8, `rgba(0, 245, 212, ${0.15 + Math.sin(time * 3) * 0.05})`);
+    gradient.addColorStop(1, 'rgba(157, 78, 221, 0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Ring
+    ctx.beginPath();
+    ctx.arc(cx, cy - 20, 100 + Math.sin(time * 2) * 10, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(157, 78, 221, ${0.4 + Math.sin(time * 3) * 0.2})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    
+    ctx.beginPath();
+    ctx.arc(cx, cy - 20, 110 + Math.cos(time * 2) * 8, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(0, 245, 212, ${0.3 + Math.cos(time * 2) * 0.15})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    
+    // Particles
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.pulse += 0.05;
+      
+      // Wrap around
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      
+      const a = p.alpha * (0.5 + Math.sin(p.pulse) * 0.5);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color.replace(')', `, ${a})`).replace('rgb', 'rgba').replace('#', '');
+      
+      // Convert hex to rgba
+      const r = parseInt(p.color.slice(1,3), 16);
+      const g = parseInt(p.color.slice(3,5), 16);
+      const b = parseInt(p.color.slice(5,7), 16);
+      ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+      ctx.fill();
+      
+      // Glow
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+    
+    animFrame = requestAnimationFrame(draw);
+  }
+  
+  draw();
+}
+
+function shareAura() {
+  const text = currentCompliment || 'Зарядись уверенностью с AuraBoost! ✨';
+  if (navigator.share) {
+    navigator.share({ title: 'AuraBoost 💜', text: text + '\n— от AuraBoost' });
+  } else {
+    navigator.clipboard.writeText(text + '\n— от AuraBoost 💜');
+    showToast('📋 Скопировано! Отправь другу!');
+  }
+}
+
+// ===== FRIENDS =====
+function sendToFriend() {
+  const name = document.getElementById('friendName').value.trim();
+  const msg = document.getElementById('friendMsg').value.trim();
+  
+  if (!name || !msg) {
+    showToast('⚠️ Заполни имя и сообщение!');
+    return;
+  }
+  
+  const inbox = JSON.parse(localStorage.getItem('auraBoost_inbox') || '[]');
+  inbox.unshift({
+    from: name,
+    text: msg,
+    date: new Date().toLocaleString('ru-RU'),
+    read: false
+  });
+  localStorage.setItem('auraBoost_inbox', JSON.stringify(inbox));
+  
+  document.getElementById('friendName').value = '';
+  document.getElementById('friendMsg').value = '';
+  
+  renderInbox();
+  incrementStat('sent');
+  showToast(`💌 Буст отправлен ${name}!`);
+}
+
+function renderInbox() {
+  const inbox = JSON.parse(localStorage.getItem('auraBoost_inbox') || '[]');
+  const el = document.getElementById('inbox');
+  
+  if (inbox.length === 0) {
+    el.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">Пока никто не зарядил тебя 💤</p>';
+    return;
+  }
+  
+  el.innerHTML = inbox.slice(0, 10).map((item, i) => `
+    <div class="history-item" style="border-left-color: var(--mint);">
+      <div>
+        <div style="font-size:12px; color:var(--mint); font-weight:600;">От: ${item.from}</div>
+        <div style="font-size:13px; margin-top:4px;">${item.text}</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">${item.date}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== STATS =====
+function loadStats() {
+  const stats = JSON.parse(localStorage.getItem('auraBoost_stats') || '{"boosts":0,"sent":0}');
+  document.getElementById('statBoosts').textContent = stats.boosts;
+  document.getElementById('statSent').textContent = stats.sent;
+}
+
+function incrementStat(type) {
+  const stats = JSON.parse(localStorage.getItem('auraBoost_stats') || '{"boosts":0,"sent":0}');
+  stats[type]++;
+  localStorage.setItem('auraBoost_stats', JSON.stringify(stats));
+  loadStats();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ===== BACKGROUND PARTICLES =====
+function initBgParticles() {
+  const canvas = document.getElementById('bgParticles');
+  const ctx = canvas.getContext('2d');
+  
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  
+  const bgParts = [];
+  for (let i = 0; i < 30; i++) {
+    bgParts.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      size: Math.random() * 2 + 0.5,
+      speedY: -(Math.random() * 0.3 + 0.1),
+      speedX: (Math.random() - 0.5) * 0.2,
+      color: Math.random() > 0.5 ? 'rgba(157,78,221,0.3)' : 'rgba(0,245,212,0.2)'
+    });
+  }
+  
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    bgParts.forEach(p => {
+      p.y += p.speedY;
+      p.x += p.speedX;
+      if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+      if (p.x < -10) p.x = canvas.width + 10;
+      if (p.x > canvas.width + 10) p.x = -10;
+      
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ===== START =====
+init();
+</script>
 </body>
 </html>
